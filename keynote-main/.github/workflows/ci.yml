@@ -1,0 +1,33 @@
+# Run every check on every push and pull request. A failing test blocks the merge (guide B10).
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: keynote_test
+          MYSQL_USER: keynote
+          MYSQL_PASSWORD: keynote-dev
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost" --health-interval=5s --health-retries=20
+    env:
+      TEST_DATABASE_URL: mysql://keynote:keynote-dev@127.0.0.1:3306/keynote_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint -w web
+      - run: npm test
+      - run: npm run build

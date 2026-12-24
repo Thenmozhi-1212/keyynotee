@@ -1,0 +1,10 @@
+{
+  "name": "Keynote Event Desk",
+  "short_name": "Keynote",
+  "description": "The Wander With Food launch event desk.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F1F1ED",
+  "theme_color": "#141414",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

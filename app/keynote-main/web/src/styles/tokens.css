@@ -1,0 +1,28 @@
+/* Design tokens, copied unchanged from the prototype. Use only these variables, never raw colours. */
+:root{
+  --bg:#F1F1ED; --surface:#FFFFFF; --surface2:#F7F7F3; --line:#E0E0D8; --line2:#CFCFC6;
+  --ink:#141414; --ink2:#44443F; --muted:#74746B;
+  --brand:#FCD406; --brand-soft:#FFF4B8; --brand-fg:#141414;
+  --primary:#141414; --primary-fg:#FFFFFF;
+  --side:#141414; --side-fg:#ECECE6; --side-muted:#8D8D84; --side-line:#2A2A28; --side-hi:#262624;
+  --good:#17794E; --good-bg:#E1F3E8; --warn:#9A5200; --warn-bg:#FCEBD0; --bad:#B42318; --bad-bg:#FCE3E0; --info:#2456B8; --info-bg:#E3EBFA;
+  --g-inf:#E7B500; --g-int:#3A74D8; --g-biz:#7B52D4; --g-fam:#17909A; --g-crew:#8C8C84; --g-buf:#D5D5CC;
+  --shadow:0 1px 2px rgba(20,20,20,.05),0 6px 18px rgba(20,20,20,.05);
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'DM Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0E0D; --surface:#181817; --surface2:#1F1F1D; --line:#2C2C29; --line2:#3C3C38;
+  --ink:#F2F2EC; --ink2:#C6C6BD; --muted:#8F8F86; --brand-soft:#3A3300;
+  --primary:#FCD406; --primary-fg:#141414;
+  --side:#161615; --side-fg:#ECECE6; --side-muted:#8D8D84; --side-line:#2A2A28; --side-hi:#262624;
+  --good:#4CC38A; --good-bg:#12291D; --warn:#F0A04B; --warn-bg:#33230F; --bad:#FF7F73; --bad-bg:#37191A; --info:#7DA7FF; --info-bg:#15223C;
+  --g-inf:#F2C300; --g-int:#6C9DF0; --g-biz:#A388F2; --g-fam:#36B8C2; --g-crew:#77776F; --g-buf:#3A3A36;
+  --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E0E0D; --surface:#181817; --surface2:#1F1F1D; --line:#2C2C29; --line2:#3C3C38;
+  --ink:#F2F2EC; --ink2:#C6C6BD; --muted:#8F8F86; --brand-soft:#3A3300;
+  --primary:#FCD406; --primary-fg:#141414;
+  --side:#161615; --side-fg:#ECECE6; --side-muted:#8D8D84; --side-line:#2A2A28; --side-hi:#262624;
+  --good:#4CC38A; --good-bg:#12291D; --warn:#F0A04B; --warn-bg:#33230F; --bad:#FF7F73; --bad-bg:#37191A; --info:#7DA7FF; --info-bg:#15223C;
+  --g-inf:#F2C300; --g-int:#6C9DF0; --g-biz:#A388F2; --g-fam:#36B8C2; --g-crew:#77776F; --g-buf:#3A3A36;
+  --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}

@@ -1,0 +1,846 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Enippagam</title>
+  <meta name="description" content="Interactive animated website for Sri Enippagam" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <style>
+    :root{
+      --bg:#07111f;
+      --text:#eef4ff;
+      --muted:rgba(238,244,255,.72);
+      --accent:#7cf3d6;
+      --accent2:#7aa7ff;
+      --accent3:#ffcf70;
+      --card:rgba(255,255,255,.08);
+      --line:rgba(255,255,255,.12);
+      --shadow:0 18px 60px rgba(0,0,0,.35);
+      --radius:24px;
+      --container:1180px;
+      --ease:cubic-bezier(.2,.8,.2,1);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(122,167,255,.15), transparent 30%),
+        radial-gradient(circle at top right, rgba(124,243,214,.12), transparent 28%),
+        linear-gradient(180deg,#060d18 0%, #081323 100%);
+      overflow-x:hidden;
+    }
+    img{max-width:100%;display:block}
+    a{text-decoration:none;color:inherit}
+    .container{width:min(var(--container), calc(100% - 32px));margin:auto}
+    .section{padding:100px 0;position:relative}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+      background:rgba(255,255,255,.05);color:var(--accent);
+      text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:700;
+    }
+    .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+    .page-noise{
+      position:fixed;inset:0;pointer-events:none;opacity:.035;
+      background-image:linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px);
+      background-size:32px 32px;mix-blend-mode:overlay;z-index:1
+    }
+    .bg-orb{
+      position:fixed;width:520px;height:520px;border-radius:50%;
+      filter:blur(40px);opacity:.22;pointer-events:none;z-index:0;
+      animation:orb 16s var(--ease) infinite alternate
+    }
+    .orb1{top:-120px;left:-140px;background:radial-gradient(circle, rgba(122,167,255,.9), transparent 60%)}
+    .orb2{top:20%;right:-180px;background:radial-gradient(circle, rgba(124,243,214,.7), transparent 60%);animation-delay:-4s}
+    .orb3{bottom:-180px;left:18%;background:radial-gradient(circle, rgba(255,207,112,.65), transparent 60%);animation-delay:-8s}
+    @keyframes orb{from{transform:translateY(0) scale(1)}to{transform:translateY(-24px) scale(1.08)}}
+
+    .announcement-bar{
+      position:relative;z-index:3;background:linear-gradient(90deg, rgba(124,243,214,.12), rgba(122,167,255,.12));
+      border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden
+    }
+    .announcement-track{white-space:nowrap;padding:10px 0}
+    .announcement-track span{
+      display:inline-block;padding-left:100%;animation:marquee 24s linear infinite;font-weight:600;color:rgba(255,255,255,.9)
+    }
+    @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+    .site-header{
+      position:sticky;top:0;z-index:100;backdrop-filter:blur(18px);
+      background:rgba(7,17,31,.55);border-bottom:1px solid rgba(255,255,255,.08)
+    }
+    .nav-wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:78px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand-mark{
+      width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+      background:linear-gradient(145deg,var(--accent),var(--accent2));color:#07111f;font-weight:900;
+      box-shadow:0 8px 25px rgba(124,243,214,.25)
+    }
+    .brand-text{display:flex;flex-direction:column;line-height:1.1}
+    .brand-text strong{font-size:1rem}
+    .brand-text small{color:var(--muted);font-size:.76rem}
+    .site-nav{display:flex;gap:10px;align-items:center}
+    .nav-link{
+      padding:11px 14px;border-radius:999px;color:rgba(238,244,255,.82);transition:.25s var(--ease)
+    }
+    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,.08);color:#fff}
+    .nav-toggle{
+      display:none;width:48px;height:48px;border:1px solid rgba(255,255,255,.12);border-radius:14px;
+      background:rgba(255,255,255,.05);cursor:pointer
+    }
+    .nav-toggle span{display:block;width:18px;height:2px;background:#fff;margin:4px auto;border-radius:99px;transition:.25s var(--ease)}
+
+    .hero{padding-top:70px;padding-bottom:70px}
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}
+    .hero-title{
+      font-family:"Playfair Display",serif;font-size:clamp(3rem,7vw,5.8rem);line-height:.95;margin:18px 0 16px;letter-spacing:-.03em
+    }
+    .hero-title span{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero-subtitle{max-width:620px;color:var(--muted);line-height:1.7;font-size:1.08rem}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:999px;font-weight:700;transition:.25s var(--ease)
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07111f;box-shadow:0 14px 30px rgba(122,167,255,.18)}
+    .btn-secondary{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff}
+    .hero-badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+    .mini-badge{
+      padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.84);font-size:.92rem;backdrop-filter:blur(10px)
+    }
+    .hero-showcase{position:relative;min-height:640px}
+    .hero-card,.image-card,.info-card,.stat-card,.timeline-content,.gallery-item,.testimonial-card,.contact-form,.contact-card{
+      border:1px solid rgba(255,255,255,.12);
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow:var(--shadow);backdrop-filter:blur(16px)
+    }
+    .floating-card{
+      position:absolute;z-index:2;top:40px;left:-10px;width:min(320px,92%);padding:22px;border-radius:var(--radius);
+      animation:floatCard 6s var(--ease) infinite alternate
+    }
+    @keyframes floatCard{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+    .hero-card-top{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8);font-size:.88rem;margin-bottom:12px}
+    .status-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+    .hero-card h3{margin:0 0 8px;font-size:1.35rem}
+    .hero-card p{color:var(--muted);line-height:1.6;margin:0 0 18px}
+    .card-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .card-stats strong{display:block;font-size:1.7rem}
+    .card-stats span{color:var(--muted);font-size:.85rem}
+    .hero-image-frame{
+      position:absolute;right:0;bottom:0;width:min(610px,100%);border-radius:32px;overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.45)
+    }
+    .hero-image{width:100%;height:640px;object-fit:cover;transform:scale(1.01)}
+    .hero-image-frame::before{
+      content:"";position:absolute;inset:0;background:linear-gradient(180deg, transparent 20%, rgba(7,17,31,.15) 55%, rgba(7,17,31,.85) 100%);z-index:1
+    }
+    .image-tag{
+      position:absolute;z-index:2;padding:10px 14px;border-radius:999px;font-weight:700;font-size:.85rem;border:1px solid rgba(255,255,255,.14);background:rgba(7,17,31,.55);backdrop-filter:blur(10px)
+    }
+    .tag1{left:18px;bottom:20px}.tag2{right:18px;top:18px}
+    .hero-scroll-hint{
+      width:fit-content;margin:40px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px;color:rgba(255,255,255,.68);font-size:.88rem
+    }
+    .hero-scroll-hint span{
+      width:1px;height:46px;background:linear-gradient(180deg,var(--accent),transparent);position:relative
+    }
+    .hero-scroll-hint span::after{
+      content:"";position:absolute;top:-10px;left:-4px;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:scrollDot 1.8s var(--ease) infinite
+    }
+    @keyframes scrollDot{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(52px);opacity:0}}
+
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+    .image-card{position:relative;border-radius:var(--radius);overflow:hidden}
+    .image-card img{width:100%;height:560px;object-fit:cover}
+    .image-overlay{position:absolute;inset:auto 0 0 0;padding:24px;background:linear-gradient(180deg, transparent, rgba(7,17,31,.9))}
+    .overlay-stat{
+      display:inline-flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px)
+    }
+    .overlay-stat strong{font-size:2rem}
+    .overlay-stat span,.fact-card span,.contact-card span{color:var(--muted)}
+    .section h2,.contact-info h2{
+      font-family:"Playfair Display",serif;font-size:clamp(2rem,4vw,3.7rem);line-height:1.05;margin:10px 0 14px
+    }
+    .section p,.contact-info p{color:var(--muted);line-height:1.7;font-size:1.02rem}
+    .quick-facts{display:grid;gap:14px;margin-top:24px}
+    .fact-card,.contact-card{padding:18px 20px;border-radius:18px}
+    .fact-card strong,.contact-card strong{display:block;margin-bottom:6px}
+
+    .stats-section{padding-top:30px}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .stat-card{padding:24px;border-radius:22px;text-align:center}
+    .stat-number{
+      font-size:clamp(2rem,5vw,3.3rem);font-weight:900;line-height:1;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent
+    }
+    .stat-label{margin-top:10px;color:var(--muted)}
+
+    .section-heading{max-width:760px;margin:0 auto 40px;text-align:center}
+    .section-heading h2{font-family:"Playfair Display",serif;font-size:clamp(2rem,4vw,3.7rem);line-height:1.05;margin:10px 0 14px}
+    .section-heading p{color:var(--muted);line-height:1.7}
+    .cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .info-card{
+      padding:24px;border-radius:22px;min-height:240px;transition:.3s var(--ease);position:relative;overflow:hidden
+    }
+    .info-card::before{
+      content:"";position:absolute;inset:auto -20% -35% auto;width:180px;height:180px;background:radial-gradient(circle, rgba(124,243,214,.28), transparent 70%)
+    }
+    .info-card:hover{transform:translateY(-8px);border-color:rgba(124,243,214,.32);background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06))}
+    .card-icon{
+      width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-weight:900;color:#07111f;background:linear-gradient(135deg,var(--accent),var(--accent2));margin-bottom:18px
+    }
+    .info-card h3{margin:0 0 10px;font-size:1.3rem}
+    .info-card p{color:var(--muted);line-height:1.65;margin:0}
+
+    .timeline{position:relative;max-width:900px;margin:0 auto;padding-left:18px}
+    .timeline::before{
+      content:"";position:absolute;top:0;bottom:0;left:22px;width:2px;background:linear-gradient(180deg,var(--accent),var(--accent2),transparent)
+    }
+    .timeline-item{position:relative;display:grid;grid-template-columns:48px 1fr;gap:18px;margin-bottom:24px}
+    .timeline-dot{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 0 8px rgba(124,243,214,.08);margin-left:13px;margin-top:22px}
+    .timeline-content{padding:24px;border-radius:22px}
+    .timeline-date{display:inline-block;color:var(--accent);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+    .timeline-content h3{margin:0 0 10px;font-size:1.35rem}
+    .timeline-content p{margin:0;color:var(--muted);line-height:1.7}
+
+    .filter-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px}
+    .filter-btn{
+      border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;padding:10px 16px;border-radius:999px;cursor:pointer;transition:.25s var(--ease)
+    }
+    .filter-btn.active,.filter-btn:hover{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07111f;font-weight:800;border-color:transparent}
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .gallery-item{
+      margin:0;overflow:hidden;border-radius:24px;cursor:pointer;position:relative;min-height:280px;transition:.3s var(--ease)
+    }
+    .gallery-item img{width:100%;height:100%;object-fit:cover;transition:.45s var(--ease)}
+    .gallery-item:hover img{transform:scale(1.08)}
+    .gallery-item figcaption{
+      position:absolute;left:0;right:0;bottom:0;padding:20px;background:linear-gradient(180deg, transparent, rgba(7,17,31,.92))
+    }
+    .gallery-item h3{margin:0 0 6px;font-size:1.2rem}
+    .gallery-item p{margin:0;color:rgba(255,255,255,.76)}
+
+    .contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;align-items:start}
+    .contact-cards{display:grid;gap:14px;margin-top:24px}
+    .contact-form{padding:24px;border-radius:26px}
+    .contact-form label{display:flex;flex-direction:column;gap:10px;font-weight:600;margin-bottom:16px}
+    .contact-form input,.contact-form textarea{
+      width:100%;border:none;outline:none;border-radius:16px;padding:14px 16px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)
+    }
+    .contact-form input::placeholder,.contact-form textarea::placeholder{color:rgba(255,255,255,.42)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .btn-full{width:100%;margin-top:8px}
+
+    .lightbox{
+      position:fixed;inset:0;background:rgba(7,17,31,.88);display:none;place-items:center;z-index:200;padding:24px
+    }
+    .lightbox.open{display:grid}
+    .lightbox-content{
+      width:min(1000px,100%);border-radius:28px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 100px rgba(0,0,0,.45)
+    }
+    .lightbox-image{width:100%;height:min(68vh,720px);object-fit:cover}
+    .lightbox-caption{padding:18px 22px 24px}
+    .lightbox-caption h3{margin:0 0 8px;font-size:1.4rem}
+    .lightbox-caption p{margin:0;color:var(--muted)}
+    .lightbox-close{
+      position:absolute;top:18px;right:18px;width:48px;height:48px;border:none;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:2rem;line-height:1;cursor:pointer
+    }
+
+    .toast{
+      position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(130%);
+      min-width:280px;max-width:90vw;padding:14px 18px;border-radius:999px;background:rgba(7,17,31,.9);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:var(--shadow);z-index:300;opacity:0;pointer-events:none;transition:.35s var(--ease)
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .to-top{
+      position:fixed;right:20px;bottom:20px;z-index:120;width:50px;height:50px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07111f;font-weight:900;box-shadow:var(--shadow);cursor:pointer;opacity:0;transform:translateY(20px);pointer-events:none;transition:.25s var(--ease)
+    }
+    .to-top.show{opacity:1;transform:translateY(0);pointer-events:auto}
+
+    .reveal-up,.reveal-left,.reveal-right{will-change:transform,opacity}
+
+    @media (max-width:1100px){
+      .hero-grid,.two-col,.contact-grid{grid-template-columns:1fr}
+      .hero-showcase{min-height:560px}
+      .hero-image-frame{position:relative;width:100%;margin-top:160px}
+      .floating-card{position:relative;left:auto;top:auto;margin-bottom:18px}
+      .cards-grid,.stats-grid,.gallery-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:780px){
+      .section{padding:80px 0}
+      .nav-toggle{display:block}
+      .site-nav{
+        position:absolute;top:78px;right:16px;left:16px;display:grid;gap:8px;padding:14px;border-radius:22px;background:rgba(7,17,31,.96);border:1px solid rgba(255,255,255,.12);transform:translateY(-18px);opacity:0;pointer-events:none;transition:.25s var(--ease)
+      }
+      .site-header.nav-open .site-nav{transform:translateY(0);opacity:1;pointer-events:auto}
+      .site-header.nav-open .nav-toggle span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+      .site-header.nav-open .nav-toggle span:nth-child(2){opacity:0}
+      .site-header.nav-open .nav-toggle span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+      .hero-title{font-size:clamp(2.5rem,14vw,4rem)}
+      .hero-image{height:420px}
+      .cards-grid,.stats-grid,.gallery-grid,.form-row{grid-template-columns:1fr}
+      .timeline{padding-left:0}
+      .timeline::before{left:8px}
+      .timeline-item{grid-template-columns:28px 1fr}
+      .timeline-dot{margin-left:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="page-noise"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <div class="announcement-bar">
+    <div class="announcement-track">
+      <span>Admissions Open • Annual Day Updates • Community Events • New Announcements • Admissions Open • Annual Day Updates • Community Events • New Announcements</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="#home" class="brand">
+        <span class="brand-mark">SE</span>
+        <span class="brand-text">
+          <strong>Sri Enippagam</strong>
+          <small>Learning • Culture • Community</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#programs" class="nav-link">Programs</a>
+        <a href="#events" class="nav-link">Events</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow reveal-up">Welcome to Sri Enippagam</div>
+          <h1 class="hero-title reveal-up">A vibrant digital space for <span>learning</span>, <span>events</span>, and <span>community</span>.</h1>
+          <p class="hero-subtitle reveal-up">
+            Experience a polished, interactive website design with motion-rich storytelling, elegant cards, and responsive layouts built to impress.
+          </p>
+          <div class="hero-actions reveal-up">
+            <a href="#programs" class="btn btn-primary">Explore Programs</a>
+            <a href="#contact" class="btn btn-secondary">Contact Us</a>
+          </div>
+          <div class="hero-badges reveal-up">
+            <div class="mini-badge">Smooth Animations</div>
+            <div class="mini-badge">Modern Design</div>
+            <div class="mini-badge">Interactive UX</div>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-card floating-card reveal-up">
+            <div class="hero-card-top"><span class="status-dot"></span> Live Highlights</div>
+            <h3>News, Notices & Updates</h3>
+            <p>Use this area for announcements, admissions info, or important updates.</p>
+            <div class="card-stats">
+              <div><strong>24</strong><span>Events</span></div>
+              <div><strong>120+</strong><span>Participants</span></div>
+            </div>
+          </div>
+
+          <div class="hero-image-frame reveal-up">
+            <img src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1400&q=80" alt="Students collaborating" class="hero-image">
+            <div class="image-tag tag1">Creative Learning</div>
+            <div class="image-tag tag2">Community Spirit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-scroll-hint">
+        <span></span>
+        Scroll to explore
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container two-col">
+        <div class="reveal-left">
+          <div class="image-card">
+            <img src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=1400&q=80" alt="Institution overview">
+            <div class="image-overlay">
+              <div class="overlay-stat">
+                <strong>15+</strong>
+                <span>Years of Service</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-right">
+          <div class="eyebrow">About Sri Enippagam</div>
+          <h2>Built to inform, engage, and inspire.</h2>
+          <p>
+            This enhanced digital layout lets you highlight your mission, programs, achievements, gallery moments, and contact details with a premium visual experience.
+          </p>
+          <div class="quick-facts">
+            <div class="fact-card"><strong>Mission-Driven</strong><span>Clear purpose and strong identity</span></div>
+            <div class="fact-card"><strong>Community Focused</strong><span>Events, outreach, and participation</span></div>
+            <div class="fact-card"><strong>Future Ready</strong><span>Responsive and modern web design</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section stats-section">
+      <div class="container stats-grid reveal-up">
+        <div class="stat-card"><div class="stat-number" data-count="1250">0</div><div class="stat-label">Visitors Engaged</div></div>
+        <div class="stat-card"><div class="stat-number" data-count="86">0</div><div class="stat-label">Programs Delivered</div></div>
+        <div class="stat-card"><div class="stat-number" data-count="42">0</div><div class="stat-label">Community Events</div></div>
+        <div class="stat-card"><div class="stat-number" data-count="99">0</div><div class="stat-label">Positive Feedback</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="programs">
+      <div class="container">
+        <div class="section-heading reveal-up">
+          <div class="eyebrow">What We Offer</div>
+          <h2>Interactive sections for programs, services, and initiatives.</h2>
+          <p>Use these cards to present activities, departments, or major offerings with polished hover animations.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="info-card reveal-up">
+            <div class="card-icon">01</div>
+            <h3>Academic Excellence</h3>
+            <p>Showcase classes, departments, and learning pathways with a clean and engaging style.</p>
+          </article>
+          <article class="info-card reveal-up">
+            <div class="card-icon">02</div>
+            <h3>Cultural Programs</h3>
+            <p>Highlight performances, celebrations, and student talent with motion-rich presentation.</p>
+          </article>
+          <article class="info-card reveal-up">
+            <div class="card-icon">03</div>
+            <h3>Community Service</h3>
+            <p>Promote outreach initiatives, volunteer activities, and impact stories across the site.</p>
+          </article>
+          <article class="info-card reveal-up">
+            <div class="card-icon">04</div>
+            <h3>Special Events</h3>
+            <p>Feature upcoming workshops, meetings, ceremonies, and important calendar items.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="events">
+      <div class="container">
+        <div class="section-heading reveal-up">
+          <div class="eyebrow">Events & Milestones</div>
+          <h2>Animated timeline for future events and key moments.</h2>
+          <p>A visually structured timeline helps users quickly understand upcoming or historical milestones.</p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item reveal-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-date">January</span>
+              <h3>New Year Opening Program</h3>
+              <p>Welcome session, annual planning, and goal-setting kickoff with engaging visuals and motion.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal-right">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-date">March</span>
+              <h3>Annual Cultural Day</h3>
+              <p>Celebration of art, music, performance, and community participation in a stunning layout.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-date">July</span>
+              <h3>Student/Community Recognition</h3>
+              <p>Show appreciation and success stories with emphasis on achievements and awards.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal-right">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-date">December</span>
+              <h3>Year-End Celebration</h3>
+              <p>Close the year with a meaningful recap, announcements, and warm community connection.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-heading reveal-up">
+          <div class="eyebrow">Gallery</div>
+          <h2>Filterable interactive gallery with lightbox preview.</h2>
+          <p>Users can browse activities and open images in an elegant modal for better storytelling.</p>
+        </div>
+
+        <div class="filter-row reveal-up">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="events">Events</button>
+          <button class="filter-btn" data-filter="culture">Culture</button>
+          <button class="filter-btn" data-filter="community">Community</button>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="gallery-item reveal-up" data-category="events">
+            <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80" alt="Event gathering">
+            <figcaption><h3>Event Gathering</h3><p>Shared celebration and participation.</p></figcaption>
+          </figure>
+          <figure class="gallery-item reveal-up" data-category="culture">
+            <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=80" alt="Cultural performance">
+            <figcaption><h3>Cultural Performance</h3><p>Art, music, and expression.</p></figcaption>
+          </figure>
+          <figure class="gallery-item reveal-up" data-category="community">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80" alt="Community activity">
+            <figcaption><h3>Community Activity</h3><p>Connection and support.</p></figcaption>
+          </figure>
+          <figure class="gallery-item reveal-up" data-category="events">
+            <img src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1200&q=80" alt="Collaborative session">
+            <figcaption><h3>Collaborative Session</h3><p>Teamwork and ideas.</p></figcaption>
+          </figure>
+          <figure class="gallery-item reveal-up" data-category="culture">
+            <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80" alt="Music performance">
+            <figcaption><h3>Music & Expression</h3><p>Creativity and stage presence.</p></figcaption>
+          </figure>
+          <figure class="gallery-item reveal-up" data-category="community">
+            <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80" alt="Community team meeting">
+            <figcaption><h3>Team & Service</h3><p>Meaningful participation together.</p></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading reveal-up">
+          <div class="eyebrow">Testimonials</div>
+          <h2>Continuous motion keeps social proof alive and visible.</h2>
+          <p>Use this area for parent, student, visitor, or community feedback.</p>
+        </div>
+
+        <div style="overflow:hidden;mask-image:linear-gradient(90deg, transparent, black 8%, black 92%, transparent)">
+          <div style="display:flex;gap:16px;width:max-content;animation:testimonialScroll 24s linear infinite">
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“A truly welcoming and inspiring environment.”</p><span>— Community Member</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“The interactive experience makes the site feel premium.”</p><span>— Visitor</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“Information is now easy to find and beautifully presented.”</p><span>— Parent</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“The motion design adds life without feeling overwhelming.”</p><span>— Teacher</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“A truly welcoming and inspiring environment.”</p><span>— Community Member</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“The interactive experience makes the site feel premium.”</p><span>— Visitor</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“Information is now easy to find and beautifully presented.”</p><span>— Parent</span>
+            </div>
+            <div class="testimonial-card" style="width:320px;padding:24px;border-radius:22px">
+              <p>“The motion design adds life without feeling overwhelming.”</p><span>— Teacher</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-info reveal-left">
+          <div class="eyebrow">Contact</div>
+          <h2>Keep the conversation going.</h2>
+          <p>Use this area for address, phone, email, and enquiry form details.</p>
+          <div class="contact-cards">
+            <div class="contact-card"><strong>Address</strong><span>Sri Enippagam, Main Road, Tamil Nadu</span></div>
+            <div class="contact-card"><strong>Phone</strong><span>+91 98765 43210</span></div>
+            <div class="contact-card"><strong>Email</strong><span>info@srienippagam.in</span></div>
+          </div>
+        </div>
+
+        <form class="contact-form reveal-right" id="contactForm">
+          <div class="form-row">
+            <label>Full Name<input type="text" name="name" placeholder="Your name" required></label>
+            <label>Email<input type="email" name="email" placeholder="Your email" required></label>
+          </div>
+          <label>Subject<input type="text" name="subject" placeholder="How can we help?" required></label>
+          <label>Message<textarea name="message" rows="5" placeholder="Write your message..." required></textarea></label>
+          <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <button class="to-top" aria-label="Back to top">↑</button>
+
+  <div class="lightbox" aria-hidden="true">
+    <button class="lightbox-close" aria-label="Close lightbox">×</button>
+    <div class="lightbox-content">
+      <img src="" alt="" class="lightbox-image">
+      <div class="lightbox-caption">
+        <h3></h3>
+        <p></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const header = document.querySelector('.site-header');
+      const navToggle = document.querySelector('.nav-toggle');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = document.querySelectorAll('main section[id]');
+      const toTopBtn = document.querySelector('.to-top');
+      const toast = document.querySelector('.toast');
+      const contactForm = document.getElementById('contactForm');
+
+      const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+      const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+      const lightbox = document.querySelector('.lightbox');
+      const lightboxClose = document.querySelector('.lightbox-close');
+      const lightboxImage = document.querySelector('.lightbox-image');
+      const lightboxCaptionTitle = document.querySelector('.lightbox-caption h3');
+      const lightboxCaptionText = document.querySelector('.lightbox-caption p');
+
+      const showToast = (message) => {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+      };
+
+      const closeNav = () => {
+        header.classList.remove('nav-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      };
+      const openNav = () => {
+        header.classList.add('nav-open');
+        navToggle.setAttribute('aria-expanded', 'true');
+      };
+
+      navToggle?.addEventListener('click', () => {
+        header.classList.contains('nav-open') ? closeNav() : openNav();
+      });
+      navLinks.forEach(link => link.addEventListener('click', closeNav));
+      document.addEventListener('click', (e) => {
+        if (!header.contains(e.target)) closeNav();
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', (e) => {
+          const targetId = anchor.getAttribute('href');
+          const target = document.querySelector(targetId);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      if (window.gsap) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+          .from('.brand', { y: -20, opacity: 0, duration: 0.6 })
+          .from('.nav-link', { y: -10, opacity: 0, stagger: 0.06, duration: 0.45 }, '<0.1')
+          .from('.hero .reveal-up', { y: 30, opacity: 0, stagger: 0.12, duration: 0.8 }, '<0.05')
+          .from('.hero-showcase', { x: 40, opacity: 0, duration: 0.8 }, '<0.2');
+
+        gsap.utils.toArray('.reveal-up').forEach(el => {
+          gsap.from(el, {
+            y: 40, opacity: 0, duration: 0.9, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%' }
+          });
+        });
+        gsap.utils.toArray('.reveal-left').forEach(el => {
+          gsap.from(el, {
+            x: -50, opacity: 0, duration: 0.9, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%' }
+          });
+        });
+        gsap.utils.toArray('.reveal-right').forEach(el => {
+          gsap.from(el, {
+            x: 50, opacity: 0, duration: 0.9, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%' }
+          });
+        });
+
+        const hero = document.querySelector('.hero');
+        const heroImage = document.querySelector('.hero-image-frame');
+        const heroCard = document.querySelector('.floating-card');
+
+        if (hero && heroImage && heroCard) {
+          hero.addEventListener('mousemove', (e) => {
+            const rect = hero.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+            gsap.to(heroImage, { x: x * 18, y: y * 12, duration: 0.6, ease: 'power3.out' });
+            gsap.to(heroCard, { x: x * -14, y: y * -10, duration: 0.6, ease: 'power3.out' });
+          });
+
+          hero.addEventListener('mouseleave', () => {
+            gsap.to([heroImage, heroCard], { x: 0, y: 0, duration: 0.8, ease: 'power3.out' });
+          });
+        }
+
+        gsap.utils.toArray('.info-card, .stat-card, .gallery-item, .testimonial-card, .contact-card').forEach(card => {
+          card.addEventListener('mouseenter', () => gsap.to(card, { y: -8, scale: 1.01, duration: 0.3, ease: 'power2.out' }));
+          card.addEventListener('mouseleave', () => gsap.to(card, { y: 0, scale: 1, duration: 0.35, ease: 'power2.out' }));
+        });
+
+        gsap.to('.bg-orb', { y: 18, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.7 });
+      }
+
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
+          }
+        });
+      }, { threshold: 0.5, rootMargin: '-10% 0px -35% 0px' });
+      sections.forEach(section => sectionObserver.observe(section));
+
+      const countUp = (el, target, duration = 1800) => {
+        let start = null;
+        const step = (timestamp) => {
+          if (!start) start = timestamp;
+          const progress = Math.min((timestamp - start) / duration, 1);
+          el.textContent = Math.floor(progress * target).toLocaleString();
+          if (progress < 1) requestAnimationFrame(step);
+          else el.textContent = target.toLocaleString();
+        };
+        requestAnimationFrame(step);
+      };
+
+      let statsAnimated = false;
+      const statsSection = document.querySelector('.stats-section');
+      if (statsSection) {
+        const statsObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && !statsAnimated) {
+              statsAnimated = true;
+              document.querySelectorAll('.stat-number').forEach(el => countUp(el, Number(el.dataset.count || 0)));
+              statsObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.5 });
+        statsObserver.observe(statsSection);
+      }
+
+      const animateGalleryIn = (items) => {
+        if (window.gsap && items.length) {
+          gsap.fromTo(items, { opacity: 0, y: 18, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, stagger: 0.06, duration: 0.4, ease: 'power2.out' });
+        }
+      };
+
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const visible = [];
+          galleryItems.forEach(item => {
+            const match = filter === 'all' || item.dataset.category === filter;
+            item.style.display = match ? 'block' : 'none';
+            if (match) visible.push(item);
+          });
+          animateGalleryIn(visible);
+        });
+      });
+
+      const openLightbox = (imgSrc, title, text, altText = '') => {
+        lightboxImage.src = imgSrc;
+        lightboxImage.alt = altText || title;
+        lightboxCaptionTitle.textContent = title;
+        lightboxCaptionText.textContent = text;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      };
+      const closeLightbox = () => {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        setTimeout(() => { lightboxImage.src = ''; }, 200);
+      };
+
+      galleryItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const img = item.querySelector('img');
+          const title = item.querySelector('h3')?.textContent || 'Gallery Image';
+          const text = item.querySelector('p')?.textContent || '';
+          openLightbox(img.src, title, text, img.alt);
+        });
+      });
+
+      lightboxClose?.addEventListener('click', closeLightbox);
+      lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+      });
+
+      contactForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(contactForm);
+        const name = String(formData.get('name') || '').trim();
+        const email = String(formData.get('email') || '').trim();
+        const subject = String(formData.get('subject') || '').trim();
+        const message = String(formData.get('message') || '').trim();
+
+        if (!name || !email || !subject || !message) return showToast('Please fill in all fields.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Please enter a valid email address.');
+
+        showToast(`Thanks, ${name}! Your message has been prepared.`);
+        contactForm.reset();
+      });
+
+      toTopBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      const handleScroll = () => {
+        if (window.scrollY > 700) toTopBtn.classList.add('show');
+        else toTopBtn.classList.remove('show');
+
+        if (window.scrollY > 20) header.style.boxShadow = '0 10px 40px rgba(0,0,0,0.25)';
+        else header.style.boxShadow = 'none';
+      };
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+    })();
+  </script>
+</body>
+</html>

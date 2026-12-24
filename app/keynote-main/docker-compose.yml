@@ -1,0 +1,48 @@
+# Keynote on one server: the database, the API, and the web app (nginx), as in guide B10.
+#   cp .env.example .env   (then set real secrets)
+#   docker compose up -d --build
+#   docker compose exec api node dist/cli.js seed          (first time only)
+#   docker compose exec api node dist/cli.js create-user founder@example.com founder Your Name
+# Put Caddy or another HTTPS proxy in front of port 8080.
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: keynote
+      MYSQL_USER: keynote
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci']
+    volumes:
+      - mysql-data:/var/lib/mysql # named volume: data survives restarts
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 5s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+    environment:
+      DATABASE_URL: mysql://keynote:${MYSQL_PASSWORD}@mysql:3306/keynote
+      PASS_SECRET: ${PASS_SECRET:?set PASS_SECRET in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRAINING_MODE: ${TRAINING_MODE:-false}
+      PORT: 3000
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_TEMPLATES: ${WHATSAPP_TEMPLATES:-}
+      WHATSAPP_LANGUAGE: ${WHATSAPP_LANGUAGE:-en}
+
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - '8080:80'
+
+volumes:
+  mysql-data:
